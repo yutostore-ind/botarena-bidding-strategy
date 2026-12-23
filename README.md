@@ -23,9 +23,14 @@ burns capacity winning them), and the asking margin per unit falls as
 the duel runs out of orders, so leftover capacity is spent rather than
 stranded. The ask also rises when the capacity left is scarce against
 the orders remaining, and falls when it is abundant. The bid is the
-cost plus the asking margin, capped by a fraction of the room between
-cost and ceiling; if even the ceiling cannot pay the minimum margin
-early on, it passes.
+cost plus the asking margin, capped at the ceiling itself: with
+capacity this scarce, winning cheaply is worth less than waiting for
+the opponent to exhaust theirs and then taking high-ceiling orders at
+full price. If even the ceiling cannot pay the minimum margin early
+on, it passes and keeps the capacity for a richer order. The constants
+were tuned in local duel simulations against aggressive (cost+1),
+ceiling, seeded-random, adaptive, midpoint and large-orders-only
+opponents, both seatings of each duel.
 
 Every line is answered from that line alone, with plain arithmetic
 only: no randomness, no clock, no network. Two runs on the same input

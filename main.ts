@@ -11,9 +11,14 @@
 // the duel runs out of orders, so leftover capacity is spent rather than
 // stranded. The ask also rises when the capacity left is scarce against
 // the orders remaining, and falls when it is abundant. The bid is the
-// cost plus the asking margin, capped by a fraction of the room between
-// cost and ceiling so a high ceiling is not given away in one step; if
-// even the ceiling cannot pay the minimum margin early on, it passes.
+// cost plus the asking margin, capped at the ceiling itself: with
+// capacity this scarce, winning cheaply is worth less than waiting for
+// the opponent to exhaust theirs and then taking high-ceiling orders at
+// full price. If even the ceiling cannot pay the minimum margin early
+// on, it passes and keeps the capacity for a richer order. These
+// constants were tuned in local duel simulations against aggressive
+// (cost+1), ceiling, seeded-random, adaptive, midpoint and
+// large-orders-only opponents, both seatings of each duel.
 // Every input line is answered from that line alone, with plain
 // arithmetic only: no randomness, no clock, no network, so two runs on
 // the same input write the same bytes.
@@ -25,14 +30,14 @@ const inputDir: string = process.env.MAKEFUN_INPUT_DIR ?? "/input";
 const outputDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
 // Asking margin per capacity unit at the first and last order.
-const EARLY_MARGIN_PER_UNIT = 2.0;
-const LATE_MARGIN_PER_UNIT = 0.5;
+const EARLY_MARGIN_PER_UNIT = 8.0;
+const LATE_MARGIN_PER_UNIT = 5.0;
 // How much scarcer-than-average capacity raises the ask.
-const SCARCITY_K = 0.5;
+const SCARCITY_K = 3.0;
 // Never ask more than this fraction of the room above cost.
-const CEILING_FRACTION = 0.6;
+const CEILING_FRACTION = 1.0;
 // Smallest total margin worth spending capacity on early.
-const MIN_MARGIN = 2;
+const MIN_MARGIN = 9;
 
 function move(order: number, size: number, ceiling: number, capacity: number, seat: number): string {
   const cost = 3 * size;
